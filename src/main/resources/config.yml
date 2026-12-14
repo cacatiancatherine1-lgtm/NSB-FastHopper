@@ -1,0 +1,12 @@
+
+hopper:
+  radius: 5
+
+filter:
+  enabled: false
+  allowed-items:
+    - DIAMOND
+    - EMERALD
+    - GOLD_INGOT
+    - IRON_INGOT
+    
