@@ -20,23 +20,50 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build plugin with retry
+        shell: bash
         run: |
           for i in 1 2 3; do
-            if gradle build; then
+            if gradle build --no-daemon; then
+              echo "Build successful!"
               exit 0
             fi
-            echo "Retry $i failed. Waiting 30 seconds..."
-            sleep 30
+
+            echo "Build attempt $i failed."
+            sleep $((i * 30))
           done
+
+          echo "Build failed after 3 attempts."
           exit 1
+
+      - name: Prepare JAR
+        shell: bash
+        run: |
+          mkdir -p build/libs
+
+          JAR=$(find build/libs -maxdepth 1 -type f \
+            -name '*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            ! -name 'NSB-FastHopper.jar' \
+            | head -n 1)
+
+          if [ ! -f build/libs/NSB-FastHopper.jar ]; then
+            if [ -z "$JAR" ]; then
+              echo "No plugin JAR found!"
+              exit 1
+            fi
+            cp "$JAR" build/libs/NSB-FastHopper.jar
+          fi
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: NSB-FastHopper
           path: build/libs/NSB-FastHopper.jar
+          if-no-files-found: error
