@@ -1,0 +1,17 @@
+
+name: NSB-FastHopper
+version: 1.0.0
+main: com.nsb.fasthopper.FastHopper
+api-version: '1.21'
+author: NSB
+
+commands:
+  nsbhopper:
+    description: NSB FastHopper commands
+    usage: /nsbhopper
+
+permissions:
+  nsbhopper.admin:
+    description: Manage NSB FastHopper
+    default: op
+    
